@@ -43,4 +43,4 @@ services:
         #   1. Replace <your-dashboard> with your actual Vercel subdomain
         #   2. Load the extension in Chrome → chrome://extensions → copy the ID
         #      then add: ,chrome-extension://<YOUR_EXTENSION_ID>
-        value: https://<your-dashboard>.vercel.app
+        value: https://dashboard-eta-one-53.vercel.app

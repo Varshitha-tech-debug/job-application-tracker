@@ -188,6 +188,6 @@ $('link-dashboard').addEventListener('click', async (e) => {
   const { dev_mode } = await chrome.storage.local.get('dev_mode');
   const url = dev_mode
     ? 'http://localhost:5173'
-    : 'https://<your-dashboard>.vercel.app'; // ← replace with your Vercel URL after deploy
+    : 'https://dashboard-eta-one-53.vercel.app';
   chrome.tabs.create({ url });
 });
