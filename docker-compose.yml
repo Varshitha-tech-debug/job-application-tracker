@@ -1,0 +1,72 @@
+# docker-compose.yml
+# ──────────────────────────────────────────────────────────────────────────────
+# Local development with PostgreSQL (production-equivalent setup).
+# By default the app uses SQLite — this compose file lets you run the
+# full PostgreSQL stack with a single command: docker compose up
+#
+# Prerequisites: Docker Desktop installed
+# Usage:
+#   docker compose up          # start both services
+#   docker compose down -v     # stop and remove volumes (clean slate)
+# ──────────────────────────────────────────────────────────────────────────────
+
+version: '3.9'
+
+services:
+
+  # ── PostgreSQL database ────────────────────────────────────────────────────
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER:     jobtracker
+      POSTGRES_PASSWORD: jobtracker_dev_password
+      POSTGRES_DB:       job_tracker
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U jobtracker -d job_tracker']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ── Express API backend ────────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV:       development
+      PORT:           5000
+      DATABASE_URL:   postgresql://jobtracker:jobtracker_dev_password@db:5432/job_tracker
+      JWT_SECRET:     dev-secret-change-in-production
+      JWT_EXPIRES_IN: 7d
+      ALLOWED_ORIGINS: http://localhost:5173
+    ports:
+      - '5000:5000'
+    volumes:
+      # Hot-reload: mount source, exclude node_modules
+      - ./backend/src:/app/src:ro
+      - ./backend/.env:/app/.env:ro
+
+  # ── React dashboard ────────────────────────────────────────────────────────
+  dashboard:
+    build:
+      context: ./dashboard
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      VITE_API_URL: http://localhost:5000
+    ports:
+      - '5173:5173'
+    volumes:
+      - ./dashboard/src:/app/src:ro
+
+volumes:
+  postgres_data:

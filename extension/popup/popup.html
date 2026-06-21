@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>JobTracker</title>
+  <link rel="stylesheet" href="popup.css"/>
+</head>
+<body>
+  <div id="app">
+    <!-- Login View -->
+    <div id="view-login" class="view">
+      <div class="logo">
+        <span class="logo-icon">💼</span>
+        <span>Job<strong>Tracker</strong></span>
+      </div>
+      <p class="subtitle">Sign in to track &amp; auto-fill</p>
+
+      <div id="login-error" class="error-banner hidden"></div>
+
+      <div class="form-group">
+        <label>Email</label>
+        <input id="login-email" type="email" placeholder="you@example.com" autocomplete="email"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input id="login-password" type="password" placeholder="••••••••" autocomplete="current-password"/>
+      </div>
+      <button id="btn-login" class="btn btn-primary">Sign In</button>
+    </div>
+
+    <!-- Main View (logged in) -->
+    <div id="view-main" class="view hidden">
+      <div class="header">
+        <div class="logo small">
+          <span class="logo-icon">💼</span>
+          <span>Job<strong>Tracker</strong></span>
+        </div>
+        <button id="btn-logout" class="btn btn-ghost btn-sm" title="Logout">↩</button>
+      </div>
+
+      <div id="page-info" class="page-info">
+        <div class="page-info-company" id="detected-company">Detecting…</div>
+        <div class="page-info-role"    id="detected-role"></div>
+      </div>
+
+      <div id="save-success" class="success-banner hidden">
+        ✅ Application saved!
+      </div>
+      <div id="save-error" class="error-banner hidden"></div>
+
+      <!-- Save This Application -->
+      <div class="section">
+        <h4 class="section-title">Save This Application</h4>
+        <div class="form-group">
+          <label>Company</label>
+          <input id="save-company" type="text" placeholder="Company name"/>
+        </div>
+        <div class="form-group">
+          <label>Role</label>
+          <input id="save-role" type="text" placeholder="Job title"/>
+        </div>
+        <div class="form-group">
+          <label>Notes</label>
+          <input id="save-notes" type="text" placeholder="Referral, recruiter…"/>
+        </div>
+        <button id="btn-save" class="btn btn-primary">💾 Save Application</button>
+      </div>
+
+      <!-- Auto-fill -->
+      <div class="section" id="autofill-section">
+        <h4 class="section-title">Auto-fill Form</h4>
+        <p id="autofill-status" class="hint"></p>
+        <button id="btn-autofill" class="btn btn-accent">✨ Auto-fill Form</button>
+      </div>
+
+      <div class="footer">
+        <a id="link-dashboard" href="#" class="btn btn-ghost btn-sm">Open Dashboard ↗</a>
+      </div>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

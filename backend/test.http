@@ -1,0 +1,88 @@
+# Job Tracker API — HTTP Test File
+# Requires VS Code extension: REST Client (humao.rest-client)
+# After each request succeeds, copy the token into @token below.
+
+@baseUrl = http://localhost:5000
+@token = PASTE_YOUR_JWT_HERE
+
+### [1] Health check — should return { status: "ok" }
+GET {{baseUrl}}/health
+
+### [2] Register a new user
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "varsha@example.com",
+  "password": "securepassword123"
+}
+
+### [3] Login (copy the token from the response into @token above)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "varsha@example.com",
+  "password": "securepassword123"
+}
+
+### [4] Get profile (should return empty profile created on register)
+GET {{baseUrl}}/profile
+Authorization: Bearer {{token}}
+
+### [5] Update profile
+PUT {{baseUrl}}/profile
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "first_name": "Varsha",
+  "last_name": "Dev",
+  "phone": "+919876543210",
+  "linkedin_url": "https://linkedin.com/in/varsha",
+  "common_answers": {
+    "why_software": "I love building things that solve real problems.",
+    "strength": "Breaking down complex systems into simple pieces."
+  }
+}
+
+### [6] Create an application
+POST {{baseUrl}}/applications
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "company": "Google",
+  "role": "Software Engineering Intern",
+  "job_url": "https://careers.google.com/jobs/123",
+  "status": "applied",
+  "notes": "Applied via referral from alumni network"
+}
+
+### [7] List all applications
+GET {{baseUrl}}/applications
+Authorization: Bearer {{token}}
+
+### [8] Get single application (replace 1 with actual ID from step 6 response)
+GET {{baseUrl}}/applications/1
+Authorization: Bearer {{token}}
+
+### [9] Update status → triggers a status_history entry
+PUT {{baseUrl}}/applications/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "status": "interview"
+}
+
+### [10] Verify status history was created (re-run step 8)
+GET {{baseUrl}}/applications/1
+Authorization: Bearer {{token}}
+
+### [11] Delete application
+DELETE {{baseUrl}}/applications/1
+Authorization: Bearer {{token}}
+
+### [12] Try to access without token — should return 401
+GET {{baseUrl}}/applications

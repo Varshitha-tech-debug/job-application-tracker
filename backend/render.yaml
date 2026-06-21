@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: job-tracker-api
+    env: node
+    plan: free
+
+    # Build: install production dependencies only
+    buildCommand: npm ci --production
+
+    # Start: run the Express server
+    startCommand: npm start
+
+    # Root of the backend service
+    rootDir: backend
+
+    # Environment variables — set these in the Render dashboard
+    # (never put real secrets in this file)
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000            # Render assigns this automatically
+      - key: JWT_SECRET
+        generateValue: true     # Render generates a random secret
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: ALLOWED_ORIGINS
+        # Replace with your actual Vercel URL + extension ID after deploying
+        value: https://your-dashboard.vercel.app,chrome-extension://YOUR_EXTENSION_ID
+      - key: DB_PATH
+        # SQLite file — Render's free tier has ephemeral disk
+        # For persistent data, switch to PostgreSQL (see README)
+        value: /opt/render/project/src/backend/data/job_tracker.db
