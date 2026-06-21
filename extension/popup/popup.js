@@ -182,7 +182,12 @@ $('btn-autofill').addEventListener('click', async () => {
 });
 
 // ── Dashboard link ────────────────────────────────────────────────────────────
-$('link-dashboard').addEventListener('click', (e) => {
+$('link-dashboard').addEventListener('click', async (e) => {
   e.preventDefault();
-  chrome.tabs.create({ url: 'http://localhost:5173' });
+  // In dev mode, open localhost dashboard; in production, open the deployed Vercel URL
+  const { dev_mode } = await chrome.storage.local.get('dev_mode');
+  const url = dev_mode
+    ? 'http://localhost:5173'
+    : 'https://<your-dashboard>.vercel.app'; // ← replace with your Vercel URL after deploy
+  chrome.tabs.create({ url });
 });

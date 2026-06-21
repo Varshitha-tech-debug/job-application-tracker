@@ -12,7 +12,16 @@
  * This means we CAN'T keep state in JS variables; we use chrome.storage.local.
  */
 
-const API_BASE = 'http://localhost:5000'; // Change this to your deployed URL in production
+// Production API URL — update this after deploying to Render.
+// For local development, open the extension popup and it auto-detects localhost.
+const PROD_API_BASE = 'https://job-tracker-api.onrender.com';
+const DEV_API_BASE  = 'http://localhost:5000';
+
+/** Get the API base URL — honours a developer override stored in extension storage */
+async function getApiBase() {
+  const { dev_mode } = await chrome.storage.local.get('dev_mode');
+  return dev_mode ? DEV_API_BASE : PROD_API_BASE;
+}
 
 // ─── Message Router ──────────────────────────────────────────────────────────
 // All popup and content script messages come here.
@@ -45,8 +54,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 // ─── Handlers ────────────────────────────────────────────────────────────────
 
 async function handleLogin({ email, password }) {
+  const apiBase = await getApiBase();
   try {
-    const res = await fetch(`${API_BASE}/auth/login`, {
+    const res = await fetch(`${apiBase}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password }),
@@ -73,11 +83,12 @@ async function getAuth() {
 }
 
 async function handleSaveApplication({ company, role, job_url, notes }) {
+  const apiBase = await getApiBase();
   const { token } = await chrome.storage.local.get('token');
   if (!token) return { error: 'Not logged in' };
 
   try {
-    const res = await fetch(`${API_BASE}/applications`, {
+    const res = await fetch(`${apiBase}/applications`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -94,11 +105,12 @@ async function handleSaveApplication({ company, role, job_url, notes }) {
 }
 
 async function handleGetProfile() {
+  const apiBase = await getApiBase();
   const { token } = await chrome.storage.local.get('token');
   if (!token) return { error: 'Not logged in' };
 
   try {
-    const res = await fetch(`${API_BASE}/profile`, {
+    const res = await fetch(`${apiBase}/profile`, {
       headers: { 'Authorization': `Bearer ${token}` },
     });
     const data = await res.json();

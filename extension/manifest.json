@@ -12,6 +12,7 @@
 
   "host_permissions": [
     "http://localhost:5000/*",
+    "https://job-tracker-api.onrender.com/*",
     "https://*.greenhouse.io/*",
     "https://*.lever.co/*",
     "https://www.linkedin.com/*"

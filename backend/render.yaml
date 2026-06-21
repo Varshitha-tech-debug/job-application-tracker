@@ -1,3 +1,9 @@
+databases:
+  - name: job-tracker-db
+    plan: free
+    databaseName: job_tracker
+    user: jobtracker
+
 services:
   - type: web
     name: job-tracker-api
@@ -5,29 +11,36 @@ services:
     plan: free
 
     # Build: install production dependencies only
-    buildCommand: npm ci --production
+    buildCommand: npm ci --omit=dev
 
     # Start: run the Express server
     startCommand: npm start
 
-    # Root of the backend service
+    # Root of the backend service (relative to repo root)
     rootDir: backend
 
-    # Environment variables — set these in the Render dashboard
-    # (never put real secrets in this file)
+    # Environment variables
     envVars:
       - key: NODE_ENV
         value: production
+
       - key: PORT
-        value: 10000            # Render assigns this automatically
+        value: 10000            # Render assigns this port automatically
+
+      - key: DATABASE_URL
+        fromDatabase:
+          name: job-tracker-db  # references the database block above
+          property: connectionString
+
       - key: JWT_SECRET
-        generateValue: true     # Render generates a random secret
+        generateValue: true     # Render generates a cryptographically random secret
+
       - key: JWT_EXPIRES_IN
         value: 7d
+
       - key: ALLOWED_ORIGINS
-        # Replace with your actual Vercel URL + extension ID after deploying
-        value: https://your-dashboard.vercel.app,chrome-extension://YOUR_EXTENSION_ID
-      - key: DB_PATH
-        # SQLite file — Render's free tier has ephemeral disk
-        # For persistent data, switch to PostgreSQL (see README)
-        value: /opt/render/project/src/backend/data/job_tracker.db
+        # After deploying:
+        #   1. Replace <your-dashboard> with your actual Vercel subdomain
+        #   2. Load the extension in Chrome → chrome://extensions → copy the ID
+        #      then add: ,chrome-extension://<YOUR_EXTENSION_ID>
+        value: https://<your-dashboard>.vercel.app
